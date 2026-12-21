@@ -1,7 +1,7 @@
 # Paint 
 Programme de dessin en Python sur Numworks
 > Remarque: <br>
->Epsilon et Omega (sauf `draw_line`) ne prennant pas en charge les fonctions `draw_line`, `fill_circle` et `fill_polygon` de Kandinsky, le module `menu.py` ainsi que l'application de dessin, ne sont compatibles qu'avec Upsilon (jusqu'à adaptation).
+>Epsilon et Omega (sauf `draw_line`) ne prennant pas en charge les fonctions `draw_line`, `fill_circle` et `fill_polygon` de Kandinsky, le module `menu.py` dessinera des rectangles à la place des cercles et des triangles si Upsilon n'est pas utilisé. 
 
 ## Application de dessin avancée
 Pour utiliser l'application de dessin, merci de téléverser aussi `menu.py` sur votre NumWorks.
@@ -134,9 +134,6 @@ Arguments:
 - choices (bool): Si oui, alors un choix "Yes"/"No" sera proposé
 - yes_choice (str): Remplacer le texte du choix "Yes"
 - no_choice (str): Remplacer le texte du choix "No"
-
-Condition d'utilisation: 
-- Le message doit faire moins de 55 caractères
 
 Retour:
 - `None` ou `index_selected` (bool)

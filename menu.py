@@ -3,7 +3,11 @@ from ion import *
 import time
 
 # Ups/Eps
-ups=1
+ups = 0
+if hasattr(kandinsky, 'draw_circle') or hasattr(kandinsky, 'get_palette'):
+    ups = 1
+elif hasattr(kandinsky, 'get_keys') or hasattr(kandinsky, 'wait_vblank'):
+    ups = 2
 
 # Time to press
 ttp = 0.1
@@ -15,6 +19,22 @@ start_w = 30
 start_h = 20
 width = 260
 opt_width = 40
+
+# Kandinsky 
+def draw_line(x, y, x2, y2, color):
+    if ups:
+        kandinsky.draw_line(x, y, x2, y2, color)
+    else:
+        if y == y2:
+            kandinsky.fill_rect(min(x, x2), y, abs(x2 - x) + 1, 1, color)
+        elif x == x2:
+            kandinsky.fill_rect(x, min(y, y2), 1, abs(y2 - y) + 1, color)
+        else:
+            steps = max(abs(x2 - x), abs(y2 - y))
+            for k in range(steps + 1):
+                px = x + (x2 - x) * k // steps
+                py = y + (y2 - y) * k // steps
+                kandinsky.set_pixel(px, py, color)
 
 # Menu functions
 def draw_menu(title, options, index_selected=0, left_arrow=False):
@@ -116,8 +136,8 @@ def draw_menu(title, options, index_selected=0, left_arrow=False):
             kandinsky.draw_string(str(selected_color), start_w+40, start_h+33, (0,0,0))
 
             # Outline
-            kandinsky.draw_line(start_w, start_h, start_w, 400, (184, 184, 184))
-            kandinsky.draw_line(start_w + width, start_h, start_w + width, 400, (184, 184, 184))
+            draw_line(start_w, start_h, start_w, 400, (184, 184, 184))
+            draw_line(start_w + width, start_h, start_w + width, 400, (184, 184, 184))
 
             for x in range(11):
                 for y in range(5):
@@ -126,10 +146,10 @@ def draw_menu(title, options, index_selected=0, left_arrow=False):
 
             cursor_w = start_w+20+cursor_x*20
             cursor_h = start_h+50+10+cursor_y*20
-            kandinsky.draw_line(cursor_w-1, cursor_h-1, cursor_w+15, cursor_h-1, (0,0,0))
-            kandinsky.draw_line(cursor_w-1, cursor_h+15, cursor_w+15, cursor_h+15, (0,0,0))
-            kandinsky.draw_line(cursor_w-1, cursor_h-1, cursor_w-1, cursor_h+15, (0,0,0))
-            kandinsky.draw_line(cursor_w+15, cursor_h-1, cursor_w+15, cursor_h+15, (0,0,0))
+            draw_line(cursor_w-1, cursor_h-1, cursor_w+15, cursor_h-1, (0,0,0))
+            draw_line(cursor_w-1, cursor_h+15, cursor_w+15, cursor_h+15, (0,0,0))
+            draw_line(cursor_w-1, cursor_h-1, cursor_w-1, cursor_h+15, (0,0,0))
+            draw_line(cursor_w+15, cursor_h-1, cursor_w+15, cursor_h+15, (0,0,0))
 
             if keydown(KEY_LEFT):
                 cursor_x -= 1
@@ -226,9 +246,7 @@ def draw_info(title, message, choices=False, yes_choice="Yes", no_choice="No"):
     :param choices: (bool) Choices to display (True for Yes/No, False for OK)
     :param yes_choice: (str) Text for the Yes button
     :param no_choice: (str) Text for the No button
-    :cu: The message must be less than 55 characters
     """
-    assert len(message) < 55, "Message too long, must be less than 55 characters"
     kandinsky.fill_rect(start_w, start_h+10, width, 25, (0, 0, 0))
     title_width = len(title) * 10  
     title_x = start_w + (width - title_width) // 2
@@ -330,11 +348,14 @@ def draw_options(options, index_selected, key_press=None):
                 kandinsky.draw_string(str(value), start_w + 20, opt_start_h + 10, (0, 0, 0), (230, 230, 230))
             else:
                 kandinsky.draw_string(text, start_w + 20, opt_start_h + 10, (0, 0, 0), (230, 230, 230))
-        kandinsky.draw_line(start_w+125,opt_start_h+20,start_w+width-20,opt_start_h+20,(255,173,131))
+        draw_line(start_w+125,opt_start_h+20,start_w+width-20,opt_start_h+20,(255,173,131))
         step_count = (max_value - min_value) // step
         value_step = max(0, min(step_count, (value - min_value) // step))
         cursor_x = start_w + 128 + value_step * (width - 148) // step_count
-        kandinsky.fill_circle(cursor_x,opt_start_h+21,4,(255, 173, 131))
+        if ups:
+            kandinsky.fill_circle(cursor_x,opt_start_h+21,4,(255, 173, 131))
+        else:
+            kandinsky.fill_rect(cursor_x,opt_start_h+15,10,10,(255, 173, 131))
 
     def draw_colorpicker(text, value, selected=0):
         kandinsky.fill_rect(start_w+width-30, opt_start_h+11, 15, 15, value)
@@ -353,6 +374,8 @@ def draw_options(options, index_selected, key_press=None):
                 if option.get("value") is None:
                     if ups:
                         kandinsky.fill_polygon([(start_w+width-20,opt_start_h+15),(start_w+width-20,opt_start_h+25),(start_w+width-10,opt_start_h+20)],(255,173,131))
+                    else:    
+                        kandinsky.fill_rect(start_w+width-25,opt_start_h+15,15,15,(255,173,131))
             elif option.get("type") == "cursor":
                 draw_cursor(option.get("text"),option.get("value"),option.get("min_value"),option.get("max_value"),option.get("step"), selected=1)
             elif option.get("type") == "color_picker":
@@ -364,11 +387,13 @@ def draw_options(options, index_selected, key_press=None):
                 if option.get("value") is None:
                     if ups:
                         kandinsky.fill_polygon([(start_w+width-20,opt_start_h+15),(start_w+width-20,opt_start_h+25),(start_w+width-10,opt_start_h+20)],(255,173,131))
+                    else:
+                        kandinsky.fill_rect(start_w+width-25,opt_start_h+15,15,15,(255,173,131))
             elif option.get("type") == "cursor":
                 draw_cursor(option.get("text"),option.get("value"),option.get("min_value"),option.get("max_value"),option.get("step"))
             elif option.get("type") == "color_picker":
                 draw_colorpicker(option.get("text"),option.get("value"))
-        kandinsky.draw_line(
+        draw_line(
         start_w,
         opt_start_h + opt_width - 1,
         start_w + width,
@@ -378,7 +403,9 @@ def draw_options(options, index_selected, key_press=None):
 
     # Outline
     visible_end = len(visible_options)
-    kandinsky.draw_line(start_w, start_h, start_w, 400, (184, 184, 184))
-    kandinsky.draw_line(start_w + width, start_h, start_w + width, 400, (184, 184, 184))
+    draw_line(start_w, start_h, start_w, 400, (184, 184, 184))
+    draw_line(start_w + width, start_h, start_w + width, 400, (184, 184, 184))
 
-
+if ups!=1:
+    draw_info("Get Upsilon","Upsilon recommended, other OS are limited with Kandinsky.")
+    time.sleep(ttp)
