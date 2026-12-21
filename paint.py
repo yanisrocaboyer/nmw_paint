@@ -3,6 +3,9 @@ import kandinsky
 import time
 import menu
 
+import micropython as mp
+mp.kbd_intr(-1)
+
 SCREEN_W = 320
 SCREEN_H = 222
 TOOLBAR_H = 18
@@ -38,7 +41,6 @@ def SET(key, value):
 
 
 def axis_count(limit, size):
-    # Include the last position even when size does not divide the canvas.
     return (limit + size - 1) // size + 1
 
 
@@ -78,7 +80,6 @@ def intersects(p, x, y, w, h):
 
 
 def hit_index():
-    # Pick the visible rectangle under the cursor centre. Fall back to overlap.
     x, y, w, h = S("cursor_x"), S("cursor_y"), S("w"), S("h")
     mx, my = x + w // 2, y + h // 2
     fallback = -1
@@ -92,7 +93,6 @@ def hit_index():
 
 
 def exact_top_index(x, y, w, h):
-    # Only reuse a rectangle if no later rectangle overlaps the area.
     for i in range(len(points) - 1, -1, -1):
         p = points[i]
         if intersects(p, x, y, w, h):
@@ -114,7 +114,6 @@ def put_rect(x, y, w, h, color):
 
 
 def draw_region(x, y, w, h):
-    # Restore only the portion of the canvas covered by the old cursor.
     x0, y0 = max(0, x), max(0, y)
     x1, y1 = min(SCREEN_W, x + w), min(CANVAS_H, y + h)
     if x1 <= x0 or y1 <= y0:
@@ -227,8 +226,6 @@ def color_at(x, y):
 
 
 def action_fill():
-    # Grid fill uses the visible colour at each cell centre.
-    # A byte per cell tracks the region before any paint is changed.
     w, h = S("w"), S("h")
     mx, my = SCREEN_W - w, CANVAS_H - h
     nx, ny = axis_count(mx, w), axis_count(my, h)
@@ -259,7 +256,6 @@ def action_fill():
     needed = 0
     for n in range(nx * ny):
         if marks[n] == 3:
-            # Conservative bound: edge cells can overlap after earlier writes.
             needed += 1
     if needed > MAX_PTS - len(points):
         info("Not enough points for fill.")
@@ -276,7 +272,7 @@ def cycle_mode(direction):
 
 
 KEYS = (KEY_TOOLBOX, KEY_OK, KEY_BACKSPACE, KEY_RIGHT, KEY_LEFT,
-        KEY_UP, KEY_DOWN, KEY_SHIFT, KEY_FOUR, KEY_SIX)
+        KEY_UP, KEY_DOWN, KEY_SHIFT, KEY_FOUR, KEY_SIX, KEY_BACK, KEY_HOME)
 
 
 def wait_for_input_release():
@@ -337,6 +333,10 @@ def main_menu():
             action_clear()
             return
 
+def menu_quit():
+    opt = menu.draw_info("Quit","Are you sure?",choices=True)
+    if opt:
+        exit()
 
 def run():
     normalize_cursor()
@@ -363,6 +363,9 @@ def run():
             continue
         if key == KEY_TOOLBOX:
             main_menu()
+            wait_for_input_release()
+        if key == KEY_BACK or key == KEY_HOME:
+            menu_quit()
             wait_for_input_release()
         elif key == KEY_OK:
             mode = S("mode")

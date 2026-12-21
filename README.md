@@ -10,6 +10,7 @@ Pour utiliser l'application de dessin, merci de téléverser aussi `menu.py` sur
 - Flèches directionnelles pour bouger le curseur 
 - OK pour dessiner/action
 - BACKSPACE pour effacer 
+- BACK/HOME pour quitter
 - TOOLBOX pour accéder au menu de configuration (utiliser les flèches directionnelles et OK/Right pour confirmer)
 - 4/6 pour changer de mode
 
