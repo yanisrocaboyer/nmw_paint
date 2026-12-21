@@ -212,7 +212,7 @@ def draw_menu(title, options, index_selected=0, left_arrow=False):
             draw_options(opts, index_selected, key_press="left")
             time.sleep(ttp)
         
-        if keydown(KEY_TOOLBOX) or keydown(KEY_BACKSPACE):
+        if keydown(KEY_TOOLBOX) or keydown(KEY_BACKSPACE) or keydown(KEY_BACK):
             set_values()
             return [-1, values, selected_value]
 
@@ -278,8 +278,8 @@ def draw_info(title, message, choices=False, yes_choice="Yes", no_choice="No"):
                 return
     if choices:
         draw_choices()
+        index_selected = 0
         while True:
-            index_selected = 0
             if keydown(KEY_LEFT):
                 index_selected = 1
                 draw_choices(index_selected)
